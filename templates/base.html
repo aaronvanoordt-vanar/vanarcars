@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Garage Turbo{% endblock %}</title>
+  <meta name="description" content="Catálogo de autos deportivos de alta gama con buscador BM25.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23B01C1C'/><circle cx='16' cy='16' r='6' fill='%23EFF0EA'/></svg>">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Ir al contenido</a>
+
+  <header class="barra">
+    <a class="marca" href="{{ url_for('index') }}">
+      <span class="marca__sello" aria-hidden="true"></span>
+      Garage Turbo
+    </a>
+    <nav class="barra__nav">
+      <a href="{{ url_for('index', categoria='Superdeportivo') }}">Superdeportivos</a>
+      <a href="{{ url_for('index', categoria='GT') }}">Gran turismo</a>
+      <a class="barra__carrito" href="{{ url_for('carrito') }}">
+        Carrito
+        {% if unidades_carrito %}<span class="cuenta">{{ unidades_carrito }}</span>{% endif %}
+      </a>
+    </nav>
+  </header>
+
+  <main id="contenido">
+    {% block contenido %}{% endblock %}
+  </main>
+
+  <footer class="pie">
+    <p>Buscador con BM25 escrito a mano, sin dependencias de búsqueda. Pesos por campo: nombre ×4, etiquetas y notas técnicas ×3, marca y motor ×2.</p>
+    <p><a href="{{ url_for('api_buscar', q='auto turbo pista') }}">Probar la API de búsqueda</a></p>
+  </footer>
+</body>
+</html>

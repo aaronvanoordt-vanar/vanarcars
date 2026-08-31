@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Página no encontrada · Garage Turbo{% endblock %}
+
+{% block contenido %}
+<section class="vacio">
+  <h2>Esta dirección no corresponde a ningún producto.</h2>
+  <p>Puede que el enlace esté mal escrito o que el lote se haya agotado y lo hayamos retirado.</p>
+  <a class="boton boton--lleno" href="{{ url_for('index') }}">Volver al catálogo</a>
+</section>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titulo %}Carrito · Garage Turbo{% endblock %}
+
+{% block contenido %}
+<section class="carrito">
+  <h1>Tu carrito</h1>
+
+  {% if not lineas %}
+    <p class="carrito__vacio">Todavía no has agregado nada. Empieza por el catálogo o busca una nota de cata.</p>
+    <a class="boton boton--lleno" href="{{ url_for('index') }}">Ver el catálogo</a>
+  {% else %}
+    <ul class="carrito__lista">
+      {% for l in lineas %}
+        <li>
+          <span class="punto" style="background: {{ l.producto.color }}"></span>
+          <div>
+            <a href="{{ url_for('producto', slug=l.producto.slug) }}">{{ l.producto.nombre }}</a>
+            <p>{{ l.cantidad }} × US$ {{ '{:,.0f}'.format(l.producto.precio) }}</p>
+          </div>
+          <span class="carrito__subtotal">US$ {{ '{:,.0f}'.format(l.subtotal) }}</span>
+          <form action="{{ url_for('quitar', producto_id=l.producto.id) }}" method="post">
+            <button class="boton boton--tenue" type="submit">Quitar uno</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+
+    <div class="carrito__total">
+      <span>Total</span>
+      <strong>US$ {{ '{:,.0f}'.format(total) }}</strong>
+    </div>
+
+    <div class="carrito__acciones">
+      <form action="{{ url_for('vaciar') }}" method="post">
+        <button class="boton boton--tenue" type="submit">Vaciar carrito</button>
+      </form>
+      <a class="boton boton--lleno" href="{{ url_for('index') }}">Seguir comprando</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

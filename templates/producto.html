@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block titulo %}{{ p.nombre }} · Garage Turbo{% endblock %}
+
+{% block contenido %}
+<nav class="miga"><a href="{{ url_for('index') }}">Catálogo</a> / <span>{{ p.nombre }}</span></nav>
+
+<article class="ficha">
+  <div class="etiqueta etiqueta--grande" style="--tono: {{ p.color }}">
+    <span class="etiqueta__proceso">{{ p.motor }}</span>
+    <span class="etiqueta__sello">{{ p.potencia_hp }} hp</span>
+  </div>
+
+  <div class="ficha__texto">
+    <p class="ficha__categoria">{{ p.categoria }} · {{ p.marca }}</p>
+    <h1>{{ p.nombre }}</h1>
+    <p class="ficha__resumen">{{ p.resumen }}</p>
+    <p class="ficha__descripcion">{{ p.descripcion }}</p>
+
+    <dl class="datos">
+      <div><dt>Motor</dt><dd>{{ p.motor }}</dd></div>
+      <div><dt>Potencia</dt><dd>{{ p.potencia_hp }} hp</dd></div>
+      <div><dt>0-100 km/h</dt><dd>{{ p.aceleracion }}</dd></div>
+      <div><dt>Velocidad máxima</dt><dd>{{ p.velocidad_max }}</dd></div>
+      <div><dt>Tracción</dt><dd>{{ p.traccion }}</dd></div>
+      <div><dt>Detalles técnicos</dt><dd>{{ p.notas|join(', ') }}</dd></div>
+      <div><dt>Disponible</dt><dd>{{ p.stock }} unidades</dd></div>
+    </dl>
+
+    <div class="ficha__compra">
+      <span class="precio precio--grande">US$ {{ '{:,.0f}'.format(p.precio) }}</span>
+      <form action="{{ url_for('agregar', producto_id=p.id) }}" method="post">
+        <button class="boton boton--lleno" type="submit">Agregar al carrito</button>
+      </form>
+    </div>
+  </div>
+</article>
+
+{% if relacionados %}
+<section class="relacionados">
+  <h2>Cerca de este en el índice</h2>
+  <p class="relacionados__nota">Los tres autos con mayor puntaje BM25 usando esta ficha como consulta.</p>
+  <ul>
+    {% for r in relacionados %}
+      <li>
+        <a href="{{ url_for('producto', slug=r.slug) }}">
+          <span class="punto" style="background: {{ r.color }}"></span>
+          <strong>{{ r.nombre }}</strong>
+          <span>{{ r.notas|join(', ') }}</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

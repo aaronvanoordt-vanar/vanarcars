@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+  {% if consulta %}{{ consulta }} · Garage Turbo{% else %}Garage Turbo · Autos deportivos de alta gama{% endif %}
+{% endblock %}
+
+{% block contenido %}
+<section class="portada">
+  <h1 class="portada__titulo">Diez deportivos y ninguna<br>forma de decidir a ciegas.</h1>
+  <p class="portada__bajada">Busca por marca, tipo de motor, tracción o para qué lo quieres. El buscador ordena por relevancia y te muestra cuánto pesó cada palabra.</p>
+
+  <form class="buscador" action="{{ url_for('index') }}" method="get" role="search">
+    <input
+      class="buscador__campo"
+      type="search"
+      name="q"
+      value="{{ consulta }}"
+      placeholder="v10 atmosferico, algo para pista, traccion integral…"
+      list="sugerencias"
+      autocomplete="off"
+      aria-label="Buscar en el catálogo">
+    <datalist id="sugerencias"></datalist>
+    {% if categoria %}<input type="hidden" name="categoria" value="{{ categoria }}">{% endif %}
+    <button class="buscador__accion" type="submit">Buscar</button>
+  </form>
+
+  <div class="atajos">
+    <span>Prueba con</span>
+    {% for a in ['v10 atmosferico', 'turbo pista', 'traccion integral', 'muscle car', 'diario y pista'] %}
+      <a href="{{ url_for('index', q=a) }}">{{ a }}</a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="filtros">
+  <div class="filtros__estado">
+    {% if consulta %}
+      <strong>{{ resultados|length }}</strong> de {{ total_catalogo }} autos coinciden con <em>{{ consulta }}</em>
+    {% else %}
+      Catálogo completo, {{ resultados|length }} autos
+    {% endif %}
+  </div>
+  <div class="filtros__grupo">
+    <a class="chip {{ 'chip--activo' if not categoria }}" href="{{ url_for('index', q=consulta) }}">Todo</a>
+    {% for c in categorias %}
+      <a class="chip {{ 'chip--activo' if categoria == c }}" href="{{ url_for('index', q=consulta, categoria=c) }}">{{ c }}</a>
+    {% endfor %}
+  </div>
+</section>
+
+{% if not resultados %}
+  <section class="vacio">
+    <h2>Ninguna palabra de tu búsqueda aparece en el catálogo.</h2>
+    <p>El índice cubre nombre, marca, motor, tracción, notas técnicas y descripción. Prueba con un término más corto, como la marca o el tipo de motor.</p>
+    <a class="boton" href="{{ url_for('index') }}">Ver los 10 autos</a>
+  </section>
+{% endif %}
+
+<ol class="rejilla">
+  {% for r in resultados %}
+    {% set p = r.producto %}
+    <li class="tarjeta">
+      <a class="tarjeta__enlace" href="{{ url_for('producto', slug=p.slug) }}">
+        <div class="etiqueta" style="--tono: {{ p.color }}">
+          <span class="etiqueta__proceso">{{ p.motor }}</span>
+          <span class="etiqueta__sello">{{ p.potencia_hp }} hp</span>
+        </div>
+        <div class="tarjeta__cuerpo">
+          <h2 class="tarjeta__nombre">{{ p.nombre }}</h2>
+          <p class="tarjeta__origen">{{ p.marca }} · {{ p.traccion }}</p>
+          <p class="tarjeta__resumen">{{ p.resumen }}</p>
+          <ul class="notas">
+            {% for n in p.notas %}<li>{{ n }}</li>{% endfor %}
+          </ul>
+        </div>
+      </a>
+
+      {% if r.puntaje is not none %}
+        <div class="relevancia">
+          <div class="relevancia__barra">
+            <span style="width: {{ (r.puntaje / puntaje_maximo * 100) if puntaje_maximo else 0 }}%"></span>
+          </div>
+          <p class="relevancia__detalle">
+            BM25 {{ '%.2f'|format(r.puntaje) }} · coincide en
+            {% for c in r.coincidencias %}<code>{{ c }}</code>{% endfor %}
+          </p>
+        </div>
+      {% endif %}
+
+      <div class="tarjeta__pie">
+        <span class="precio">US$ {{ '{:,.0f}'.format(p.precio) }}</span>
+        <form action="{{ url_for('agregar', producto_id=p.id) }}" method="post">
+          <button class="boton" type="submit">Agregar</button>
+        </form>
+      </div>
+    </li>
+  {% endfor %}
+</ol>
+
+<script>
+  const campo = document.querySelector('.buscador__campo');
+  const lista = document.getElementById('sugerencias');
+  let pendiente;
+  campo?.addEventListener('input', () => {
+    clearTimeout(pendiente);
+    const termino = campo.value.split(/\s+/).pop();
+    if (termino.length < 2) { lista.innerHTML = ''; return; }
+    pendiente = setTimeout(async () => {
+      try {
+        const r = await fetch(`/api/sugerencias?q=${encodeURIComponent(termino)}`);
+        const datos = await r.json();
+        const previas = campo.value.split(/\s+/).slice(0, -1).join(' ');
+        lista.innerHTML = datos
+          .map(s => `<option value="${previas ? previas + ' ' : ''}${s}">`)
+          .join('');
+      } catch (e) { lista.innerHTML = ''; }
+    }, 150);
+  });
+</script>
+{% endblock %}
